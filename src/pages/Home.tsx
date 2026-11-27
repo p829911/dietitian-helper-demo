@@ -14,7 +14,7 @@ import {
   CalculatorIcon,
   CalendarDaysIcon,
   ChartBarIcon,
-  ClipboardDocumentCheckIcon,
+  BanknotesIcon,
   MagnifyingGlassIcon,
   PrinterIcon,
   ShoppingCartIcon,
@@ -22,13 +22,14 @@ import {
   UserGroupIcon,
 } from '@heroicons/react/24/outline';
 import {DB_SIZE} from '../data/dishdb';
-import {MEALS, TODAY, addDays, dayLabel, dayNutri, dishesOf, filledCount, fromIso, manwon, r0, servingsPerDay} from '../data/plan';
+import {iso, MEALS, TODAY, addDays, dayLabel, dayNutri, dishesOf, filledCount, fromIso, manwon, r0, servingsPerDay} from '../data/plan';
 import {useStore, type Page} from '../store';
 import {Stat} from '../ui';
 
 export function HomePage() {
   const isNarrow = useMediaQuery('(max-width: 760px)', false);
-  const {week, servings, order, targets, go} = useStore();
+  const {week, servings, order, targets, go, ledger, monthBudget} = useStore();
+  const monthSpend = ledger.filter(e => e.date.startsWith(iso(TODAY).slice(0, 7))).reduce((a, e) => a + e.amount, 0);
   const filled = filledCount(week);
   const start = fromIso(week.start);
   const step = !filled ? 0 : !week.confirmedAt ? (filled < 21 ? 0 : 1) : 2;
@@ -50,7 +51,7 @@ export function HomePage() {
     {page: 'fooddb', icon: MagnifyingGlassIcon, title: '음식 영양 사전', desc: `식약처 DB ${r0(DB_SIZE)}개`},
     {page: 'recipes', icon: BookOpenIcon, title: '레시피', desc: '1인량·N명분 구매량'},
     {page: 'tools', icon: CalculatorIcon, title: '계산기', desc: '요구량·경관영양·소독액'},
-    {page: 'servings', icon: UserGroupIcon, title: '식수', desc: '식종별 인원'},
+    {page: 'ledger', icon: BanknotesIcon, title: '가계부', desc: '발주 금액·월 예산'},
   ];
 
   return (
@@ -107,7 +108,7 @@ export function HomePage() {
         <Stat tone="blue" icon={UserGroupIcon} label="하루 식수" value={`${perDay}식`} hint={`환자식 · 치료식 ${treat}식 포함`} />
         <Stat tone="yellow" icon={BeakerIcon} label="하루 평균 열량" value={filled ? `${r0(avgKcal)}kcal` : '—'} hint={`목표 ${r0(targets.dayKcal)}kcal`} />
         <Stat tone="orange" icon={ShoppingCartIcon} label="다음 주 재료비" value={week.confirmedAt ? manwon(total) : '확정 후'} hint="예시 단가" />
-        <Stat tone="purple" icon={ClipboardDocumentCheckIcon} label="다음 검수" value={dayLabel(addDays(start, -2)).split(' ')[0]} hint="◇◇식품 주간 납품" />
+        <Stat icon={BanknotesIcon} label="이번 달 식재료비" value={manwon(monthSpend)} hint={`예산 ${manwon(monthBudget)}의 ${r0((monthSpend / monthBudget) * 100)}%`} />
       </Grid>
 
       <HStack gap={6} vAlign="start" wrap="wrap">

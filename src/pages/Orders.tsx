@@ -27,12 +27,16 @@ import {VENDORS, type Vendor} from '../data/catalog';
 import {addDays, dayLabel, fromIso, manwon, missingRecipes, servingsPerDay, unitText, vendorTotals, weight, won, type OrderLine} from '../data/plan';
 import {exportOrder} from '../excel';
 import {useStore} from '../store';
+import {EntryDialog} from './Ledger';
+import {newId, payeeName, type LedgerEntry} from '../data/ledger';
+import {BanknotesIcon} from '@heroicons/react/24/outline';
 import {PageHeader, Stat} from '../ui';
 
 const dLabel = (s: string) => dayLabel(fromIso(s));
 
 export function OrdersPage() {
-  const {week, order, servings, go, setWeek} = useStore();
+  const {week, order, servings, go, setWeek, ledger} = useStore();
+  const [recording, setRecording] = useState<LedgerEntry | null>(null);
   const showToast = useToast();
   const [day, setDay] = useState('all');
   const isNarrow = useMediaQuery('(max-width: 760px)', false);
@@ -152,11 +156,28 @@ export function OrdersPage() {
                 {[...byDate.entries()].map(([d, ls], i) => (
                   <VStack key={d} gap={2}>
                     {i > 0 && <Divider />}
-                    <HStack gap={2} vAlign="center">
+                    <HStack gap={2} vAlign="center" wrap="wrap">
                       <Badge variant="neutral" label={`${dLabel(d)} 납품`} />
                       <Text type="supporting" color="secondary">
-                        {ls.filter(l => l.units > 0).length}건 · {won(ls.reduce((a, l) => a + l.amount, 0))}
+                        {ls.filter(l => l.units > 0).length}건 · 계산 {won(ls.reduce((a, l) => a + l.amount, 0))}
                       </Text>
+                      <StackItem size="fill" />
+                      {(() => {
+                        const ref = `${week.start}|${v.id}|${d}`;
+                        const done = ledger.find(x => x.orderRef === ref);
+                        const planned = ls.reduce((a, l) => a + l.amount, 0);
+                        return done ? (
+                          <Button label={`가계부 기록됨 · ${won(done.amount)}`} size="sm" variant="ghost" icon={<Icon icon={BanknotesIcon} />} onClick={() => setRecording(done)} />
+                        ) : (
+                          <Button
+                            label="발주 완료 · 금액 기록"
+                            size="sm"
+                            variant="primary"
+                            icon={<Icon icon={BanknotesIcon} />}
+                            onClick={() => setRecording({id: newId(), date: d, payee: v.id, kind: '발주', amount: planned, planned, paid: false, orderRef: ref})}
+                          />
+                        );
+                      })()}
                     </HStack>
                     {isNarrow ? (
                       <List>
@@ -209,6 +230,8 @@ export function OrdersPage() {
           );
         })}
       </VStack>
+
+      {recording && <EntryDialog entry={recording} title={`${payeeName(recording)} 발주 금액 기록`} onClose={() => setRecording(null)} />}
 
       <Card variant="muted" padding={4}>
         <List>

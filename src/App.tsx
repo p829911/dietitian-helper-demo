@@ -9,6 +9,7 @@ import {TopNav} from '@astryxdesign/core/TopNav';
 import {useMediaQuery} from '@astryxdesign/core/hooks';
 import {useState} from 'react';
 import {Theme} from '@astryxdesign/core/theme';
+import {InternationalizationProvider} from '@astryxdesign/core/i18n';
 import {Button} from '@astryxdesign/core/Button';
 import {themes, defaultThemeSlug} from './astryx-themes';
 import {
@@ -25,6 +26,7 @@ import {
   ShoppingCartIcon,
   ArchiveBoxIcon,
   UserGroupIcon,
+  BanknotesIcon,
   SunIcon,
   MoonIcon,
   ComputerDesktopIcon,
@@ -44,6 +46,7 @@ import {NutritionPage, PrintPage} from './pages/Analysis';
 import {InspectPage, ServingsPage, SettingsPage, StockPage} from './pages/Ops';
 import {FoodDbPage, RecipesPage} from './pages/Library';
 import {ToolsPage} from './pages/Tools';
+import {LedgerPage} from './pages/Ledger';
 
 const NAV: {title: string; items: {key: Page; label: string; icon: typeof HomeIcon}[]}[] = [
   {title: '', items: [{key: 'home', label: '홈', icon: HomeIcon}]},
@@ -62,6 +65,7 @@ const NAV: {title: string; items: {key: Page; label: string; icon: typeof HomeIc
     items: [
       {key: 'orders', label: '발주 품목', icon: ShoppingCartIcon},
       {key: 'inspect', label: '검수표', icon: ClipboardDocumentListIcon},
+      {key: 'ledger', label: '가계부', icon: BanknotesIcon},
       {key: 'stock', label: '재고', icon: ArchiveBoxIcon},
       {key: 'servings', label: '식수', icon: UserGroupIcon},
     ],
@@ -137,6 +141,7 @@ function Shell({mode, setMode}: {mode: Mode; setMode: (m: Mode) => void}) {
         {page === 'stock' && <StockPage />}
         {page === 'servings' && <ServingsPage />}
         {page === 'tools' && <ToolsPage />}
+        {page === 'ledger' && <LedgerPage />}
         {page === 'settings' && <SettingsPage />}
       </VStack>
     </AppShell>
@@ -150,10 +155,12 @@ export default function App() {
     setModeState(m);
   };
   return (
-    <Theme theme={themes[defaultThemeSlug]} mode={mode}>
-      <StoreProvider>
-        <Shell mode={mode} setMode={setMode} />
-      </StoreProvider>
-    </Theme>
+    <InternationalizationProvider locale="ko">
+      <Theme theme={themes[defaultThemeSlug]} mode={mode}>
+        <StoreProvider>
+          <Shell mode={mode} setMode={setMode} />
+        </StoreProvider>
+      </Theme>
+    </InternationalizationProvider>
   );
 }

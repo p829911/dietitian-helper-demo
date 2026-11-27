@@ -17,8 +17,9 @@ import {
   type Targets,
   type WeekPlan,
 } from './data/plan';
+import {DEFAULT_MONTH_BUDGET, sampleLedger, type LedgerEntry} from './data/ledger';
 
-export type Page = 'home' | 'board' | 'nutrition' | 'orders' | 'inspect' | 'stock' | 'servings' | 'recipes' | 'fooddb' | 'print' | 'tools' | 'settings';
+export type Page = 'home' | 'board' | 'nutrition' | 'orders' | 'inspect' | 'stock' | 'servings' | 'recipes' | 'fooddb' | 'print' | 'tools' | 'settings' | 'ledger';
 
 type Store = {
   page: Page;
@@ -35,21 +36,27 @@ type Store = {
   targets: Targets;
   setTargets: (t: Targets) => void;
   order: OrderLine[];
+  ledger: LedgerEntry[];
+  upsertEntry: (e: LedgerEntry) => void;
+  removeEntry: (id: string) => void;
+  monthBudget: number;
+  setMonthBudget: (n: number) => void;
   reset: () => void;
 };
 
 const Ctx = createContext<Store | null>(null);
 const KEY = 'dietitian-helper-demo-v2';
 
-type Saved = {weeks: Record<string, WeekPlan>; servings: Servings; stock: Stock; targets: Targets};
+type Saved = {weeks: Record<string, WeekPlan>; servings: Servings; stock: Stock; targets: Targets; ledger: LedgerEntry[]; monthBudget: number};
+const fresh = (): Saved => ({weeks: {[DEFAULT_START]: SAMPLE_WEEK}, servings: DEFAULT_SERVINGS, stock: DEFAULT_STOCK, targets: DEFAULT_TARGETS, ledger: sampleLedger(), monthBudget: DEFAULT_MONTH_BUDGET});
 const initial = (): Saved => {
   try {
     const s = localStorage.getItem(KEY);
-    if (s) return JSON.parse(s);
+    if (s) return {...fresh(), ...JSON.parse(s)};
   } catch {
     /* 무시 */
   }
-  return {weeks: {[DEFAULT_START]: SAMPLE_WEEK}, servings: DEFAULT_SERVINGS, stock: DEFAULT_STOCK, targets: DEFAULT_TARGETS};
+  return fresh();
 };
 
 export function StoreProvider({children}: {children: ReactNode}) {
@@ -82,9 +89,14 @@ export function StoreProvider({children}: {children: ReactNode}) {
     targets: saved.targets,
     setTargets: targets => setSaved(s => ({...s, targets})),
     order,
+    ledger: saved.ledger,
+    upsertEntry: e => setSaved(s => ({...s, ledger: s.ledger.some(x => x.id === e.id) ? s.ledger.map(x => (x.id === e.id ? e : x)) : [...s.ledger, e]})),
+    removeEntry: id => setSaved(s => ({...s, ledger: s.ledger.filter(x => x.id !== id)})),
+    monthBudget: saved.monthBudget,
+    setMonthBudget: monthBudget => setSaved(s => ({...s, monthBudget})),
     reset: () => {
       localStorage.removeItem(KEY);
-      setSaved({weeks: {[DEFAULT_START]: SAMPLE_WEEK}, servings: DEFAULT_SERVINGS, stock: DEFAULT_STOCK, targets: DEFAULT_TARGETS});
+      setSaved(fresh());
       setStart(DEFAULT_START);
     },
   };
