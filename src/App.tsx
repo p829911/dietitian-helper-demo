@@ -7,6 +7,10 @@ import {StatusDot} from '@astryxdesign/core/StatusDot';
 import {Text} from '@astryxdesign/core/Text';
 import {TopNav} from '@astryxdesign/core/TopNav';
 import {useMediaQuery} from '@astryxdesign/core/hooks';
+import {useState} from 'react';
+import {Theme} from '@astryxdesign/core/theme';
+import {Button} from '@astryxdesign/core/Button';
+import {themes, defaultThemeSlug} from './astryx-themes';
 import {
   BeakerIcon,
   BookOpenIcon,
@@ -21,7 +25,16 @@ import {
   ShoppingCartIcon,
   ArchiveBoxIcon,
   UserGroupIcon,
+  SunIcon,
+  MoonIcon,
+  ComputerDesktopIcon,
 } from '@heroicons/react/24/outline';
+
+type Mode = 'light' | 'dark' | 'system';
+const MODE_KEY = 'dietitian-helper-mode';
+const NEXT: Record<Mode, Mode> = {system: 'light', light: 'dark', dark: 'system'};
+const MODE_LABEL: Record<Mode, string> = {system: '화면 모드: 기기 설정 따름', light: '화면 모드: 라이트', dark: '화면 모드: 다크'};
+const MODE_ICON = {system: ComputerDesktopIcon, light: SunIcon, dark: MoonIcon};
 import {filledCount, servingsPerDay} from './data/plan';
 import {StoreProvider, useStore, type Page} from './store';
 import {HomePage} from './pages/Home';
@@ -56,7 +69,7 @@ const NAV: {title: string; items: {key: Page; label: string; icon: typeof HomeIc
   {title: '도구', items: [{key: 'tools', label: '계산기', icon: CalculatorIcon}]},
 ];
 
-function Shell() {
+function Shell({mode, setMode}: {mode: Mode; setMode: (m: Mode) => void}) {
   const {page, go, week, order, servings} = useStore();
   const isNarrow = useMediaQuery('(max-width: 760px)', false);
   const filled = filledCount(week);
@@ -83,11 +96,16 @@ function Shell() {
             </HStack>
           }
           endContent={
-            isNarrow ? undefined : <HStack gap={2} vAlign="center">
-              <StatusDot variant="success" label="저장됨" />
-              <Text type="supporting" color="secondary">
-                이 PC에만 저장
-              </Text>
+            <HStack gap={3} vAlign="center">
+              {!isNarrow && (
+                <HStack gap={2} vAlign="center">
+                  <StatusDot variant="success" label="저장됨" />
+                  <Text type="supporting" color="secondary">
+                    이 PC에만 저장
+                  </Text>
+                </HStack>
+              )}
+              <Button label={MODE_LABEL[mode]} variant="ghost" isIconOnly icon={<Icon icon={MODE_ICON[mode]} />} onClick={() => setMode(NEXT[mode])} />
             </HStack>
           }
         />
@@ -126,9 +144,16 @@ function Shell() {
 }
 
 export default function App() {
+  const [mode, setModeState] = useState<Mode>(() => (localStorage.getItem(MODE_KEY) as Mode) || 'system');
+  const setMode = (m: Mode) => {
+    localStorage.setItem(MODE_KEY, m);
+    setModeState(m);
+  };
   return (
-    <StoreProvider>
-      <Shell />
-    </StoreProvider>
+    <Theme theme={themes[defaultThemeSlug]} mode={mode}>
+      <StoreProvider>
+        <Shell mode={mode} setMode={setMode} />
+      </StoreProvider>
+    </Theme>
   );
 }

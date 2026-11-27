@@ -45,9 +45,9 @@ export function PageHeader({eyebrow, title, desc, actions}: {eyebrow?: string; t
   );
 }
 
-export function Stat({label, value, hint, tone = 'default', icon}: {label: string; value: string; hint?: string; tone?: 'default' | 'green' | 'blue' | 'orange' | 'purple' | 'yellow' | 'red'; icon?: typeof import('@heroicons/react/24/outline').HomeIcon}) {
+export function Stat({label, value, hint, icon}: {label: string; value: string; hint?: string; tone?: 'default' | 'green' | 'blue' | 'orange' | 'purple' | 'yellow' | 'red'; icon?: typeof import('@heroicons/react/24/outline').HomeIcon}) {
   return (
-    <Card variant={tone} padding={5}>
+    <Card padding={5} elevation="low">
       <VStack gap={2}>
         <HStack gap={2} vAlign="center">
           {icon && <Icon icon={icon} size="sm" color="secondary" />}

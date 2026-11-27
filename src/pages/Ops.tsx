@@ -171,7 +171,7 @@ export function ServingsPage() {
             </Text>
           </Card>
         ))}
-        <Card variant="green" padding={4}>
+        <Card variant="muted" padding={4}>
           <Text color="secondary">하루 · 일주일</Text>
           <Text type="display-3" weight="semibold">
             {perDay}식

@@ -55,7 +55,7 @@ export function HomePage() {
 
   return (
     <VStack gap={8}>
-      <Card variant="green" padding={isNarrow ? 5 : 8}>
+      <Card padding={isNarrow ? 5 : 8} elevation="low">
         <HStack gap={6} vAlign="center" wrap="wrap">
           <StackItem size="fill">
             <VStack gap={2}>

@@ -505,7 +505,7 @@ function ImportDialog({isOpen, onClose}: {isOpen: boolean; onClose: () => void})
                 <VStack gap={3}>
                   <Banner status="success" title={`${res.format}으로 읽었어요 · ${res.meals.length}끼 · 메뉴 ${all.length}개`} description={`시트: ${res.sheet}`} />
                   <Grid columns={{minWidth: 120, max: 4, repeat: 'fit'}} gap={2}>
-                    <Card variant="green" padding={3}>
+                    <Card variant="muted" padding={3}>
                       <VStack gap={0}>
                         <Text type="supporting">레시피 있음</Text>
                         <Text type="display-3" weight="bold">{count("pool")}</Text>

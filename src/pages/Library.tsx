@@ -40,7 +40,7 @@ export function RecipesPage() {
         <VStack gap={2} width={isNarrow ? '100%' : 260}>
           <Grid columns={isNarrow ? 2 : 1} gap={1}>
             {list.map(x => (
-              <ClickableCard key={x.name} label={x.name} padding={3} variant={x.name === p.name ? 'green' : 'default'} onClick={() => setDish(x.name)}>
+              <ClickableCard key={x.name} label={x.name} padding={3} variant={x.name === p.name ? 'blue' : 'default'} onClick={() => setDish(x.name)}>
                 <HStack hAlign="between" vAlign="center">
                   <Text weight={x.name === p.name ? 'semibold' : undefined}>{x.name}</Text>
                   <Text type="supporting" color="secondary">

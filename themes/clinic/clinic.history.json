@@ -1,0 +1,1 @@
+["{\n  \"name\": \"clinic\",\n  \"like\": \"neutral\",\n  \"mode\": \"both\",\n  \"settings\": [],\n  \"lifted\": []\n}\n","{\n  \"name\": \"clinic\",\n  \"like\": \"neutral\",\n  \"mode\": \"both\",\n  \"settings\": [\n    {\n      \"thing\": \"font\",\n      \"value\": \"system\",\n      \"source\": \"dial\",\n      \"on\": \"heading\"\n    }\n  ],\n  \"lifted\": []\n}\n"]
