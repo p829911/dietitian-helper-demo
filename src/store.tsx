@@ -1,0 +1,94 @@
+// 앱 상태: 이 PC 브라우저(localStorage)에만 저장. 환자 정보는 없음.
+import {createContext, useContext, useEffect, useMemo, useState, type ReactNode} from 'react';
+import {
+  DEFAULT_SERVINGS,
+  DEFAULT_START,
+  DEFAULT_STOCK,
+  DEFAULT_TARGETS,
+  SAMPLE_WEEK,
+  addDays,
+  buildOrder,
+  emptyWeek,
+  fromIso,
+  iso,
+  type OrderLine,
+  type Servings,
+  type Stock,
+  type Targets,
+  type WeekPlan,
+} from './data/plan';
+
+export type Page = 'home' | 'board' | 'nutrition' | 'orders' | 'inspect' | 'stock' | 'servings' | 'recipes' | 'fooddb' | 'print' | 'tools' | 'settings';
+
+type Store = {
+  page: Page;
+  go: (p: Page) => void;
+  start: string;
+  setStart: (s: string) => void;
+  shiftWeek: (n: number) => void;
+  week: WeekPlan;
+  setWeek: (w: WeekPlan) => void;
+  servings: Servings;
+  setServings: (s: Servings) => void;
+  stock: Stock;
+  setStock: (s: Stock) => void;
+  targets: Targets;
+  setTargets: (t: Targets) => void;
+  order: OrderLine[];
+  reset: () => void;
+};
+
+const Ctx = createContext<Store | null>(null);
+const KEY = 'dietitian-helper-demo-v2';
+
+type Saved = {weeks: Record<string, WeekPlan>; servings: Servings; stock: Stock; targets: Targets};
+const initial = (): Saved => {
+  try {
+    const s = localStorage.getItem(KEY);
+    if (s) return JSON.parse(s);
+  } catch {
+    /* 무시 */
+  }
+  return {weeks: {[DEFAULT_START]: SAMPLE_WEEK}, servings: DEFAULT_SERVINGS, stock: DEFAULT_STOCK, targets: DEFAULT_TARGETS};
+};
+
+export function StoreProvider({children}: {children: ReactNode}) {
+  const [saved, setSaved] = useState<Saved>(initial);
+  const [page, setPage] = useState<Page>('home');
+  const [start, setStart] = useState(DEFAULT_START);
+
+  useEffect(() => {
+    localStorage.setItem(KEY, JSON.stringify(saved));
+  }, [saved]);
+
+  const week = saved.weeks[start] ?? emptyWeek(start);
+  const order = useMemo(() => (week.confirmedAt ? buildOrder(week, saved.servings, saved.stock) : []), [week, saved.servings, saved.stock]);
+
+  const store: Store = {
+    page,
+    go: p => {
+      setPage(p);
+      window.scrollTo({top: 0});
+    },
+    start,
+    setStart,
+    shiftWeek: n => setStart(iso(addDays(fromIso(start), n * 7))),
+    week,
+    setWeek: w => setSaved(s => ({...s, weeks: {...s.weeks, [w.start]: w}})),
+    servings: saved.servings,
+    setServings: servings => setSaved(s => ({...s, servings})),
+    stock: saved.stock,
+    setStock: stock => setSaved(s => ({...s, stock})),
+    targets: saved.targets,
+    setTargets: targets => setSaved(s => ({...s, targets})),
+    order,
+    reset: () => {
+      localStorage.removeItem(KEY);
+      setSaved({weeks: {[DEFAULT_START]: SAMPLE_WEEK}, servings: DEFAULT_SERVINGS, stock: DEFAULT_STOCK, targets: DEFAULT_TARGETS});
+      setStart(DEFAULT_START);
+    },
+  };
+  return <Ctx.Provider value={store}>{children}</Ctx.Provider>;
+}
+
+export const useStore = () => useContext(Ctx)!;
